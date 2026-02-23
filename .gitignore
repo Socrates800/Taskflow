@@ -1,0 +1,12 @@
+node_modules/
+vendor/
+.env
+.env.local
+.env.production
+frontend/.next/
+backend/bootstrap/cache/*.php
+htdocs/bootstrap/cache/*.php
+htdocs/vendor/
+htdocs/node_modules/
+*.log
+.DS_Store
