@@ -16,8 +16,8 @@ import AssignmentIcon from '@mui/icons-material/Assignment';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import { api } from '@/lib/axios';
 import { setToken, setUser } from '@/lib/auth';
+import { AppCredit } from '@/components/AppCredit';
 
 const leftPanelBenefits = [
   { icon: AssignmentIcon, text: 'Organize tasks by category and priority' },
@@ -38,19 +38,24 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const { data } = await api.post<{ user: { id: number; name: string; email: string }; token: string }>(
-        '/login',
-        { email, password }
-      );
+      const res = await fetch('/api/proxy/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg =
+          data.message ||
+          (data.errors?.email ? data.errors.email[0] : 'Login failed.');
+        setError(msg);
+        return;
+      }
       setToken(data.token);
       setUser(data.user);
       router.push('/dashboard');
-    } catch (err: unknown) {
-      const res = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
-      const msg =
-        res.response?.data?.message ||
-        (res.response?.data?.errors?.email ? res.response.data.errors.email[0] : 'Login failed.');
-      setError(msg);
+    } catch {
+      setError('Login failed.');
     } finally {
       setLoading(false);
     }
@@ -273,6 +278,9 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
+      </Box>
+      <Box sx={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 1 }}>
+        <AppCredit />
       </Box>
     </Box>
   );

@@ -15,15 +15,26 @@ const MAIN_TOP_PADDING = { xs: 80, sm: 92 }; // navbar height + extra gap
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const authenticated = isAuthenticated();
-  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const [mounted, setMounted] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const isPublic = PUBLIC_PATHS.includes(pathname);
 
   useEffect(() => {
+    setMounted(true);
+    setAuthenticated(isAuthenticated());
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     if (!authenticated && !isPublic) {
       router.replace('/login');
     }
-  }, [authenticated, isPublic, router]);
+  }, [mounted, authenticated, isPublic, router]);
+
+  if (!mounted) {
+    return <Box sx={{ minHeight: '100vh' }}>{children}</Box>;
+  }
 
   if (!authenticated && !isPublic) {
     return null;

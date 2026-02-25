@@ -1,9 +1,8 @@
 import axios, { AxiosError } from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
+// Use Next.js proxy (same-origin) to avoid CORS when frontend and backend are on different domains
 export const api = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: '/api/proxy',
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
